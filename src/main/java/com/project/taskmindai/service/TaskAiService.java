@@ -66,13 +66,25 @@ public class TaskAiService {
     }
 
     public DailyPlanResponse generateDailyPlan() {
-        return chatClient.prompt()
+        // Step 1: Use tools + RAG to gather current tasks, overdue items, and note guidelines
+        String gatheredContext = chatClient.prompt()
                 .user("""
-                        Review all my current tasks in MySQL (including overdue tasks) AND check my ingested notes/guidelines.
-                        Build a structured daily execution plan with my top priorities, overdue warnings, and any missing tasks suggested by my notes.
+                        Fetch all my current tasks and overdue tasks using your tools, and check my ingested project notes.
+                        Summarize my active tasks, overdue warnings, and any missing tasks suggested by my notes in plain text.
                         """)
                 .tools(taskAgentTools)
-                .advisors(SessionAdvisors.session("daily-planner"))
+                .advisors(SessionAdvisors.session("daily-planner-gather"))
+                .call()
+                .content();
+
+        // Step 2: Convert the gathered context into strict DailyPlanResponse JSON (without tools attached)
+        return chatClient.prompt()
+                .user("""
+                        Based strictly on the following summary of my tasks and project notes, produce the structured daily execution plan:
+                        
+                        %s
+                        """.formatted(gatheredContext))
+                .advisors(SessionAdvisors.session("daily-planner-format"))
                 .call()
                 .entity(DailyPlanResponse.class);
     }
