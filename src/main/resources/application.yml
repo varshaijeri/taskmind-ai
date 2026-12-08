@@ -17,3 +17,8 @@ spring:
 
 server:
   port: ${PORT:8080}
+
+app:
+  security:
+    api-key: ${APP_API_KEY:dev-secret-key-123}
+

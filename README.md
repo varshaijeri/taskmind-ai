@@ -2,7 +2,7 @@
 
 **Autonomous Task & Productivity Agent built with Java 25, Spring Boot, MySQL, Spring AI, RAG, and MCP.**
 
-TaskMind AI bridges traditional relational CRUD persistence with agentic AI workflows. Beyond standard REST task management backed by MySQL, it features an autonomous AI agent capable of managing tasks via natural language, cross-referencing personal notes and project checklists through Retrieval-Augmented Generation (RAG), maintaining multi-turn conversation memory, generating structured daily execution plans, and exposing task tools over the **Model Context Protocol (MCP)**.
+TaskMind AI bridges traditional relational CRUD persistence with agentic AI workflows. Beyond standard REST task management backed by MySQL, it features an autonomous AI agent capable of managing tasks via natural language, cross-referencing personal notes and project checklists through Retrieval-Augmented Generation (RAG), maintaining multi-turn conversation memory, generating structured daily execution plans, and exposing task tools over the **Model Context Protocol (MCP)**—secured with API key authentication.
 
 ---
 
@@ -14,6 +14,7 @@ TaskMind AI bridges traditional relational CRUD persistence with agentic AI work
 - **Multi-Turn Chat Memory:** Stateful conversations per `conversationId` via `MessageChatMemoryAdvisor` for seamless follow-up commands.
 - **Structured JSON Output:** Generates typed daily execution summaries (`DailyPlanResponse`) combining database tasks, overdue alerts, and RAG insights.
 - **MCP Server (`@McpTool`):** Exposes core task operations over **Streamable HTTP (`/mcp`)** using `spring-ai-starter-mcp-server-webmvc`, allowing external MCP clients (such as Claude Desktop or MCP Inspector) to interact directly with your live database.
+- **API Key Security (`ApiKeyAuthFilter`):** Protects `/mcp` and `/api/ai/*` endpoints using constant-time validation of the `X-API-KEY` request header.
 
 ---
 
@@ -26,6 +27,7 @@ TaskMind AI bridges traditional relational CRUD persistence with agentic AI work
 | **LLM & Embeddings** | Google Gemini (`gemini-2.5-flash` & Google GenAI Embeddings) |
 | **Relational Database** | MySQL 8+ (Hosted on Railway) |
 | **Vector Store** | `SimpleVectorStore` (File-persisted JSON embeddings) |
+| **Security** | Custom `OncePerRequestFilter` (`X-API-KEY` header validation) |
 | **Containerization & Cloud** | Multi-stage Docker (`eclipse-temurin:25`), Railway |
 
 ---
@@ -34,7 +36,12 @@ TaskMind AI bridges traditional relational CRUD persistence with agentic AI work
 
 ```text
                         ┌──────────────────────────────┐
-                        │   REST Clients / Bruno / UI  │
+                        │   REST Clients / Bruno / MCP │
+                        └──────────────┬───────────────┘
+                                       │
+                        ┌──────────────▼───────────────┐
+                        │   ApiKeyAuthFilter (X-API-KEY)│
+                        │    (Guards /mcp & /api/ai/*) │
                         └──────────────┬───────────────┘
                                        │
        ┌───────────────────────────────┼───────────────────────────────┐
@@ -86,6 +93,7 @@ Configure the following environment variables locally or in your cloud provider:
 | `MYSQLUSER` | MySQL username | `root` |
 | `MYSQLPASSWORD` | MySQL password | `root` |
 | `GEMINI_API_KEY` | Google AI Studio API key | `AIzaSy...` |
+| `APP_API_KEY` | Secret key required in `X-API-KEY` header | `dev-secret-key-123` |
 | `PORT` | HTTP server port | `8080` |
 
 ### Run Locally
@@ -97,6 +105,7 @@ export MYSQLDATABASE=taskmind_db
 export MYSQLUSER=root
 export MYSQLPASSWORD=root
 export GEMINI_API_KEY=your_gemini_api_key
+export APP_API_KEY=dev-secret-key-123
 
 ./mvnw spring-boot:run
 ```
@@ -104,6 +113,8 @@ export GEMINI_API_KEY=your_gemini_api_key
 ---
 
 ## 📡 API Reference
+
+> **Authentication Note:** All `/api/ai/*` and `/mcp` endpoints require the header `X-API-KEY: <APP_API_KEY>`.
 
 ### 1. Core Task CRUD (`/api/tasks`)
 
@@ -143,7 +154,8 @@ export GEMINI_API_KEY=your_gemini_api_key
 
 ### 3. Model Context Protocol (`/mcp`)
 - **Transport:** Streamable HTTP (`spring.ai.mcp.server.protocol=STREAMABLE`)
-- **Endpoint:** `http://localhost:8080/mcp`
+- **Endpoint:** `https://<your-domain>/mcp`
+- **Required Header:** `X-API-KEY: <APP_API_KEY>`
 - **Exposed Tools:** `create_task`, `list_tasks`, `get_overdue_tasks`, `update_task_status`, `delete_task`
 
 ---
@@ -160,15 +172,24 @@ docker run -p 8080:8080 \
   -e MYSQLUSER=<user> \
   -e MYSQLPASSWORD=<password> \
   -e GEMINI_API_KEY=<key> \
+  -e APP_API_KEY=<secret> \
   taskmind-ai
 ```
 
 ### Deploy on Railway
 1. Push this repository to GitHub.
-2. Create a new project on **Railway** with a **MySQL** service and a **GitHub Repo** service.
-3. Railway automatically detects the `Dockerfile` and builds the container.
-4. Reference the MySQL variables (`${{MySQL.MYSQLHOST}}`, etc.) and add `GEMINI_API_KEY` in the service's **Variables** tab.
-5. Generate a public domain under **Settings → Networking**.
+2. Create a project on **Railway** with a **MySQL** service and a **GitHub Repo** service.
+3. Railway automatically detects the `Dockerfile` and builds the Java 25 container.
+4. Add environment variables in the service's **Variables** tab:
+   - `MYSQLHOST=${{MySQL.MYSQLHOST}}`
+   - `MYSQLPORT=${{MySQL.MYSQLPORT}}`
+   - `MYSQLDATABASE=${{MySQL.MYSQLDATABASE}}`
+   - `MYSQLUSER=${{MySQL.MYSQLUSER}}`
+   - `MYSQLPASSWORD=${{MySQL.MYSQLPASSWORD}}`
+   - `GEMINI_API_KEY=<your-key>`
+   - `APP_API_KEY=<your-strong-secret>`
+5. *(Optional)* Attach a Railway **Volume** mounted at `/app/data` so `SimpleVectorStore` (`vectorstore.json`) persists across redeployments.
+6. Generate a public domain under **Settings → Networking**.
 
 ---
 

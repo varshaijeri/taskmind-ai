@@ -1,10 +1,10 @@
 {
-  "name": "TaskMind AI - Phase 1 CRUD",
+  "name": "TaskMind AI - Complete (CRUD + Agent + RAG + MCP)",
   "version": "1",
   "items": [
     {
       "type": "http",
-      "name": "1. Create Task (High Priority)",
+      "name": "01. [CRUD] Create Task (High Priority)",
       "seq": 1,
       "request": {
         "url": "{{baseUrl}}/api/tasks",
@@ -19,7 +19,7 @@
         "params": [],
         "body": {
           "mode": "json",
-          "json": "{\n  \"title\": \"Integrate Spring AI ChatClient & Tools\",\n  \"description\": \"Wire TaskService methods using @Tool annotations for Phase 2\",\n  \"status\": \"TODO\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2026-12-15\"\n}",
+          "json": "{\n  \"title\": \"Configure Railway Volume for VectorStore\",\n  \"description\": \"Mount /app/data to persist SimpleVectorStore embeddings\",\n  \"status\": \"TODO\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2026-12-15\"\n}",
           "formUrlEncoded": [],
           "multipartForm": []
         },
@@ -30,34 +30,8 @@
     },
     {
       "type": "http",
-      "name": "2. Create Overdue Task",
+      "name": "02. [CRUD] Get All Tasks",
       "seq": 2,
-      "request": {
-        "url": "{{baseUrl}}/api/tasks",
-        "method": "POST",
-        "headers": [
-          {
-            "name": "Content-Type",
-            "value": "application/json",
-            "enabled": true
-          }
-        ],
-        "params": [],
-        "body": {
-          "mode": "json",
-          "json": "{\n  \"title\": \"Review RAG Chunking Strategy\",\n  \"description\": \"Decide between SimpleVectorStore and Qdrant\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"MEDIUM\",\n  \"dueDate\": \"2026-12-01\"\n}",
-          "formUrlEncoded": [],
-          "multipartForm": []
-        },
-        "auth": {
-          "mode": "none"
-        }
-      }
-    },
-    {
-      "type": "http",
-      "name": "3. Get All Tasks",
-      "seq": 3,
       "request": {
         "url": "{{baseUrl}}/api/tasks",
         "method": "GET",
@@ -73,8 +47,8 @@
     },
     {
       "type": "http",
-      "name": "4. Filter Tasks (Status & Priority)",
-      "seq": 4,
+      "name": "03. [CRUD] Filter Tasks (Status & Priority)",
+      "seq": 3,
       "request": {
         "url": "{{baseUrl}}/api/tasks?status=TODO&priority=HIGH",
         "method": "GET",
@@ -103,8 +77,8 @@
     },
     {
       "type": "http",
-      "name": "5. Get Task By ID",
-      "seq": 5,
+      "name": "04. [CRUD] Get Task By ID",
+      "seq": 4,
       "request": {
         "url": "{{baseUrl}}/api/tasks/{{taskId}}",
         "method": "GET",
@@ -120,8 +94,8 @@
     },
     {
       "type": "http",
-      "name": "6. Get Overdue Tasks",
-      "seq": 6,
+      "name": "05. [CRUD] Get Overdue Tasks",
+      "seq": 5,
       "request": {
         "url": "{{baseUrl}}/api/tasks/overdue",
         "method": "GET",
@@ -137,8 +111,8 @@
     },
     {
       "type": "http",
-      "name": "7. Update Full Task (PUT)",
-      "seq": 7,
+      "name": "06. [CRUD] Update Full Task (PUT)",
+      "seq": 6,
       "request": {
         "url": "{{baseUrl}}/api/tasks/{{taskId}}",
         "method": "PUT",
@@ -152,7 +126,7 @@
         "params": [],
         "body": {
           "mode": "json",
-          "json": "{\n  \"title\": \"Integrate Spring AI ChatClient, RAG & MCP\",\n  \"description\": \"Updated scope to include MCP Streamable HTTP server\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2026-12-20\"\n}",
+          "json": "{\n  \"title\": \"Configure Railway Volume & Health Checks\",\n  \"description\": \"Mount /app/data and verify actuator/endpoint health\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2026-12-18\"\n}",
           "formUrlEncoded": [],
           "multipartForm": []
         },
@@ -163,8 +137,8 @@
     },
     {
       "type": "http",
-      "name": "8. Patch Task Status Only",
-      "seq": 8,
+      "name": "07. [CRUD] Patch Task Status (PATCH)",
+      "seq": 7,
       "request": {
         "url": "{{baseUrl}}/api/tasks/{{taskId}}/status?status=DONE",
         "method": "PATCH",
@@ -187,8 +161,8 @@
     },
     {
       "type": "http",
-      "name": "9. Delete Task",
-      "seq": 9,
+      "name": "08. [CRUD] Delete Task",
+      "seq": 8,
       "request": {
         "url": "{{baseUrl}}/api/tasks/{{taskId}}",
         "method": "DELETE",
@@ -196,6 +170,148 @@
         "params": [],
         "body": {
           "mode": "none"
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "09. [RAG] Ingest Project Note",
+      "seq": 9,
+      "request": {
+        "url": "{{baseUrl}}/api/ai/notes",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          },
+          {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n  \"title\": \"Production Launch Checklist\",\n  \"content\": \"Before launching TaskMind AI to production, we must complete three items: 1) Secure /mcp endpoint with X-API-KEY header, 2) Attach persistent storage volume for RAG embeddings, and 3) Run end-to-end Bruno smoke tests.\"\n}",
+          "formUrlEncoded": [],
+          "multipartForm": []
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "10. [Agent + RAG] Create Missing Tasks From Notes",
+      "seq": 10,
+      "request": {
+        "url": "{{baseUrl}}/api/ai/chat",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          },
+          {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n  \"conversationId\": \"bruno-session-1\",\n  \"message\": \"Check my Production Launch Checklist note and compare it with my current tasks in MySQL. Create any missing tasks as HIGH priority due tomorrow.\"\n}",
+          "formUrlEncoded": [],
+          "multipartForm": []
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "11. [Agent + Memory] Multi-Turn Follow-Up",
+      "seq": 11,
+      "request": {
+        "url": "{{baseUrl}}/api/ai/chat",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          },
+          {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n  \"conversationId\": \"bruno-session-1\",\n  \"message\": \"Great! Now mark the task about securing the /mcp endpoint as DONE.\"\n}",
+          "formUrlEncoded": [],
+          "multipartForm": []
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "12. [Structured Output] Generate Daily Plan",
+      "seq": 12,
+      "request": {
+        "url": "{{baseUrl}}/api/ai/plan",
+        "method": "GET",
+        "headers": [
+          {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "none"
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "13. [Security Test] Chat Without API Key (Expect 401)",
+      "seq": 13,
+      "request": {
+        "url": "{{baseUrl}}/api/ai/chat",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n  \"message\": \"List all tasks\"\n}",
+          "formUrlEncoded": [],
+          "multipartForm": []
         },
         "auth": {
           "mode": "none"
@@ -212,6 +328,39 @@
           "value": "http://localhost:8080",
           "enabled": true,
           "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "apiKey",
+          "value": "dev-secret-key-123",
+          "enabled": true,
+          "secret": true,
+          "type": "text"
+        },
+        {
+          "name": "taskId",
+          "value": "1",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "Production (Railway)",
+      "variables": [
+        {
+          "name": "baseUrl",
+          "value": "https://railway.app",
+          "enabled": true,
+          "secret": false,
+          "type": "text"
+        },
+        {
+          "name": "apiKey",
+          "value": "your-production-app-api-key",
+          "enabled": true,
+          "secret": true,
           "type": "text"
         },
         {
