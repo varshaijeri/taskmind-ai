@@ -21,4 +21,6 @@ server:
 app:
   security:
     api-key: ${APP_API_KEY:dev-secret-key-123}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
 
