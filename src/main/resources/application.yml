@@ -15,6 +15,34 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
         format_sql: true
 
+  ai:
+    openai:
+      api-key: ${GROQ_API_KEY}
+      base-url: https://api.groq.com/openai/v1
+      chat:
+        model: openai/gpt-oss-120b
+        temperature: 0.2
+      embedding:
+        enabled: false
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        embedding:
+          api-key: ${GEMINI_API_KEY}
+          text:
+            options:
+              model: gemini-embedding-001
+    session:
+      time-to-live: 30d
+      repository:
+        jdbc:
+          initialize-schema: always
+    mcp:
+      server:
+        name: taskmind-mcp-server
+        version: 1.0.0
+        protocol: STREAMABLE
+
 server:
   port: ${PORT:8080}
 

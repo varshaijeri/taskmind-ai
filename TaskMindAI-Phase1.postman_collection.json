@@ -1,13 +1,13 @@
 {
-  "name": "TaskMind AI - Phase 1 CRUD (Secured)",
+  "name": "TaskMind AI - Phase 2 (Groq Agent + RAG + MySQL Session + MCP)",
   "version": "1",
   "items": [
     {
       "type": "http",
-      "name": "01. Create Task (High Priority)",
+      "name": "01. [RAG] Ingest Project Note",
       "seq": 1,
       "request": {
-        "url": "{{baseUrl}}/api/tasks",
+        "url": "{{baseUrl}}/api/ai/notes",
         "method": "POST",
         "headers": [
           {
@@ -24,7 +24,7 @@
         "params": [],
         "body": {
           "mode": "json",
-          "json": "{\n  \"title\": \"Deploy Phase 1 CRUD API to Railway\",\n  \"description\": \"Verify MySQL persistence and X-API-KEY security filter\",\n  \"status\": \"TODO\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2026-12-15\"\n}",
+          "json": "{\n  \"title\": \"Production Launch Checklist\",\n  \"content\": \"Before launching TaskMind AI to production, we must complete three items: 1) Secure /mcp endpoint with X-API-KEY header, 2) Build the React frontend dashboard, and 3) Run end-to-end smoke tests.\"\n}",
           "formUrlEncoded": [],
           "multipartForm": []
         },
@@ -35,10 +35,10 @@
     },
     {
       "type": "http",
-      "name": "02. Create Overdue Task",
+      "name": "02. [Agent + RAG] Create Missing Tasks From Notes",
       "seq": 2,
       "request": {
-        "url": "{{baseUrl}}/api/tasks",
+        "url": "{{baseUrl}}/api/ai/chat",
         "method": "POST",
         "headers": [
           {
@@ -55,7 +55,7 @@
         "params": [],
         "body": {
           "mode": "json",
-          "json": "{\n  \"title\": \"Audit Database Indexes\",\n  \"description\": \"Check query performance on due_date and status columns\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"MEDIUM\",\n  \"dueDate\": \"2026-12-01\"\n}",
+          "json": "{\n  \"conversationId\": \"{{sessionId}}\",\n  \"message\": \"Check my Production Launch Checklist note and compare it with my current tasks in MySQL. Create any missing tasks as HIGH priority due 2026-12-10.\"\n}",
           "formUrlEncoded": [],
           "multipartForm": []
         },
@@ -66,116 +66,11 @@
     },
     {
       "type": "http",
-      "name": "03. Get All Tasks",
+      "name": "03. [Agent + MySQL Session] Multi-Turn Follow-Up",
       "seq": 3,
       "request": {
-        "url": "{{baseUrl}}/api/tasks",
-        "method": "GET",
-        "headers": [
-          {
-            "name": "X-API-KEY",
-            "value": "{{apiKey}}",
-            "enabled": true
-          }
-        ],
-        "params": [],
-        "body": {
-          "mode": "none"
-        },
-        "auth": {
-          "mode": "none"
-        }
-      }
-    },
-    {
-      "type": "http",
-      "name": "04. Filter Tasks (Status & Priority)",
-      "seq": 4,
-      "request": {
-        "url": "{{baseUrl}}/api/tasks?status=TODO&priority=HIGH",
-        "method": "GET",
-        "headers": [
-          {
-            "name": "X-API-KEY",
-            "value": "{{apiKey}}",
-            "enabled": true
-          }
-        ],
-        "params": [
-          {
-            "name": "status",
-            "value": "TODO",
-            "type": "query",
-            "enabled": true
-          },
-          {
-            "name": "priority",
-            "value": "HIGH",
-            "type": "query",
-            "enabled": true
-          }
-        ],
-        "body": {
-          "mode": "none"
-        },
-        "auth": {
-          "mode": "none"
-        }
-      }
-    },
-    {
-      "type": "http",
-      "name": "05. Get Task By ID",
-      "seq": 5,
-      "request": {
-        "url": "{{baseUrl}}/api/tasks/{{taskId}}",
-        "method": "GET",
-        "headers": [
-          {
-            "name": "X-API-KEY",
-            "value": "{{apiKey}}",
-            "enabled": true
-          }
-        ],
-        "params": [],
-        "body": {
-          "mode": "none"
-        },
-        "auth": {
-          "mode": "none"
-        }
-      }
-    },
-    {
-      "type": "http",
-      "name": "06. Get Overdue Tasks",
-      "seq": 6,
-      "request": {
-        "url": "{{baseUrl}}/api/tasks/overdue",
-        "method": "GET",
-        "headers": [
-          {
-            "name": "X-API-KEY",
-            "value": "{{apiKey}}",
-            "enabled": true
-          }
-        ],
-        "params": [],
-        "body": {
-          "mode": "none"
-        },
-        "auth": {
-          "mode": "none"
-        }
-      }
-    },
-    {
-      "type": "http",
-      "name": "07. Update Full Task (PUT)",
-      "seq": 7,
-      "request": {
-        "url": "{{baseUrl}}/api/tasks/{{taskId}}",
-        "method": "PUT",
+        "url": "{{baseUrl}}/api/ai/chat",
+        "method": "POST",
         "headers": [
           {
             "name": "Content-Type",
@@ -191,7 +86,7 @@
         "params": [],
         "body": {
           "mode": "json",
-          "json": "{\n  \"title\": \"Deploy Phase 1 CRUD API & Verify Security\",\n  \"description\": \"Updated task details via secured PUT endpoint\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2026-12-20\"\n}",
+          "json": "{\n  \"conversationId\": \"{{sessionId}}\",\n  \"message\": \"Great! Now mark the task about securing the /mcp endpoint as DONE.\"\n}",
           "formUrlEncoded": [],
           "multipartForm": []
         },
@@ -202,68 +97,106 @@
     },
     {
       "type": "http",
-      "name": "08. Patch Task Status Only (PATCH)",
-      "seq": 8,
+      "name": "04. [MySQL Session] Fetch Persisted Chat History",
+      "seq": 4,
       "request": {
-        "url": "{{baseUrl}}/api/tasks/{{taskId}}/status?status=DONE",
-        "method": "PATCH",
-        "headers": [
-          {
-            "name": "X-API-KEY",
-            "value": "{{apiKey}}",
-            "enabled": true
-          }
-        ],
-        "params": [
-          {
-            "name": "status",
-            "value": "DONE",
-            "type": "query",
-            "enabled": true
-          }
-        ],
-        "body": {
-          "mode": "none"
-        },
-        "auth": {
-          "mode": "none"
-        }
-      }
-    },
-    {
-      "type": "http",
-      "name": "09. Delete Task",
-      "seq": 9,
-      "request": {
-        "url": "{{baseUrl}}/api/tasks/{{taskId}}",
-        "method": "DELETE",
-        "headers": [
-          {
-            "name": "X-API-KEY",
-            "value": "{{apiKey}}",
-            "enabled": true
-          }
-        ],
-        "params": [],
-        "body": {
-          "mode": "none"
-        },
-        "auth": {
-          "mode": "none"
-        }
-      }
-    },
-    {
-      "type": "http",
-      "name": "10. [Security Test] Get Tasks Without API Key (Expect 401)",
-      "seq": 10,
-      "request": {
-        "url": "{{baseUrl}}/api/tasks",
+        "url": "{{baseUrl}}/api/ai/sessions/{{sessionId}}/history",
         "method": "GET",
-        "headers": [],
+        "headers": [
+          {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}",
+            "enabled": true
+          }
+        ],
         "params": [],
         "body": {
           "mode": "none"
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "05. [Structured Output] Generate Daily Plan",
+      "seq": 5,
+      "request": {
+        "url": "{{baseUrl}}/api/ai/plan",
+        "method": "GET",
+        "headers": [
+          {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "none"
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "06. [MCP Server] Initialize Handshake",
+      "seq": 6,
+      "request": {
+        "url": "{{baseUrl}}/mcp",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          },
+          {
+            "name": "Accept",
+            "value": "application/json, text/event-stream",
+            "enabled": true
+          },
+          {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2025-03-26\",\n    \"capabilities\": {},\n    \"clientInfo\": {\n      \"name\": \"bruno-mcp-test\",\n      \"version\": \"1.0.0\"\n    }\n  }\n}",
+          "formUrlEncoded": [],
+          "multipartForm": []
+        },
+        "auth": {
+          "mode": "none"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "07. [Security Test] Chat Without API Key (Expect 401)",
+      "seq": 7,
+      "request": {
+        "url": "{{baseUrl}}/api/ai/chat",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n  \"message\": \"List all tasks\"\n}",
+          "formUrlEncoded": [],
+          "multipartForm": []
         },
         "auth": {
           "mode": "none"
@@ -290,8 +223,8 @@
           "type": "text"
         },
         {
-          "name": "taskId",
-          "value": "1",
+          "name": "sessionId",
+          "value": "bruno-session-1",
           "enabled": true,
           "secret": false,
           "type": "text"
@@ -303,7 +236,7 @@
       "variables": [
         {
           "name": "baseUrl",
-          "value": "https://railway.app",
+          "value": "https://taskmind-ai-production.up.railway.app",
           "enabled": true,
           "secret": false,
           "type": "text"
@@ -316,8 +249,8 @@
           "type": "text"
         },
         {
-          "name": "taskId",
-          "value": "1",
+          "name": "sessionId",
+          "value": "prod-session-1",
           "enabled": true,
           "secret": false,
           "type": "text"
